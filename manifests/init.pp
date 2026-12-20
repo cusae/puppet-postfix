@@ -467,6 +467,17 @@ class postfix (
     }
   }
 
+  # postfix::mta and postfix::satellite already manage relayhost from this
+  # parameter. Without them, write it here so the documented parameter works.
+  if $relayhost and $relayhost != '' and !$mta and !$satellite {
+    if $relayhost == 'direct' {
+      postfix::config { 'relayhost': ensure => 'blank' }
+    }
+    else {
+      postfix::config { 'relayhost': value => $relayhost }
+    }
+  }
+
   if $ldap {
     include postfix::ldap
   }

@@ -628,6 +628,27 @@ describe 'postfix' do
         end
       end
 
+      context 'when specifying relayhost without mta or satellite' do # rubocop:disable RSpec/MultipleMemoizedHelpers
+        let(:params) { { relayhost: 'relay.example.org' } }
+
+        it 'configures relayhost' do
+          is_expected.to contain_postfix__config('relayhost').with_value('relay.example.org')
+          is_expected.to contain_augeas("manage postfix 'relayhost'").with_changes("set relayhost 'relay.example.org'")
+        end
+
+        context "when relayhost => 'direct'" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) { { relayhost: 'direct' } }
+
+          it { is_expected.to contain_postfix__config('relayhost').with_ensure('blank').without_value }
+        end
+
+        context "when relayhost => ''" do # rubocop:disable RSpec/MultipleMemoizedHelpers
+          let(:params) { { relayhost: '' } }
+
+          it { is_expected.not_to contain_postfix__config('relayhost') }
+        end
+      end
+
       context 'when specifying a root_mail_recipient' do # rubocop:disable RSpec/MultipleMemoizedHelpers
         let(:params) { { root_mail_recipient: 'foo' } }
 
